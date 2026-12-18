@@ -1,0 +1,83 @@
+'use client'
+
+import { useState } from 'react'
+import Link from 'next/link'
+import { ArrowDown, ArrowRight, ArrowUpRight, BrainCircuit, Check, ChevronRight, FileText, Globe2, Menu, MessageSquareText, Search, ShieldCheck, Sparkles, X } from 'lucide-react'
+import { toast } from 'sonner'
+import { useMutation } from '@tanstack/react-query'
+import { api, getErrorMessage } from '@/lib/api/client'
+import { BrandLogo } from '@/components/brand-logo'
+
+const features = [
+  { icon: FileText, title: 'Documents that make sense', copy: 'Bring PDFs, docs, and the little details your team knows by heart into one searchable home.' },
+  { icon: MessageSquareText, title: 'A genuinely helpful assistant', copy: 'Give customers and teammates a natural way to get clear answers, without the ticket queue.' },
+  { icon: Sparkles, title: 'Made yours from day one', copy: 'Shape the name, welcome, and voice of an assistant that feels like part of your company.' },
+  { icon: ShieldCheck, title: 'Knowledge, kept together', copy: 'Keep your business information organized and purpose-built for the people who need it.' },
+  { icon: Search, title: 'Find the answer, not the file', copy: 'Skip the hunt through folders. Ask a question and get to the useful part, fast.' },
+  { icon: Globe2, title: 'Speak your customers’ language', copy: 'Let people ask in the language that feels natural to them.' },
+]
+
+export function LandingPage() {
+  const [menuOpen, setMenuOpen] = useState(false)
+  const [question, setQuestion] = useState('What are your support hours?')
+  const [answered, setAnswered] = useState(false)
+  const [sending, setSending] = useState(false)
+  const [contactSent, setContactSent] = useState(false)
+  const sendContact = useMutation({ mutationFn: async (input: Record<string, string>) => (await api.post('/contact', input)).data })
+
+  // Delivers the message through the contact API, which emails it to the team.
+  const submitContact = async (event: React.FormEvent<HTMLFormElement>) => {
+    event.preventDefault()
+    const form = event.currentTarget
+    const values = Object.fromEntries(new FormData(form)) as Record<string, string>
+    try {
+      await sendContact.mutateAsync(values)
+      setContactSent(true)
+      form.reset()
+      toast.success('Message sent — we’ll be in touch soon.')
+    } catch (error) {
+      toast.error(getErrorMessage(error))
+    }
+  }
+  const ask = () => { setAnswered(false); setSending(true); window.setTimeout(() => { setSending(false); setAnswered(true) }, 650) }
+  const navLinks = [['Features', '#features'], ['How it works', '#how-it-works'], ['About us', '#about'], ['Contact', '#contact']]
+
+  return <main className="min-h-dvh overflow-x-clip bg-background">
+    <header className="sticky top-0 z-40 border-b border-border/70 bg-background/90 backdrop-blur-xl">
+      <div className="mx-auto flex h-[70px] max-w-7xl items-center justify-between px-4 sm:px-6 lg:px-8"><BrandLogo />
+        <nav className="hidden items-center gap-8 md:flex">{navLinks.map(([label, href]) => <a key={href} href={href} className="text-sm text-muted-foreground transition hover:text-foreground">{label}</a>)}</nav>
+        <div className="hidden items-center gap-3 md:flex"><Link href="/login" className="rounded-lg px-4 py-2 text-sm font-medium text-foreground hover:bg-muted">Log in</Link><Link href="/register" className="inline-flex items-center gap-2 rounded-lg bg-primary px-4 py-2.5 text-sm font-medium text-primary-foreground shadow-sm transition hover:opacity-90">Get started <ArrowRight className="size-4" /></Link></div>
+        <button aria-label={menuOpen ? 'Close navigation menu' : 'Open navigation menu'} aria-expanded={menuOpen} className="grid size-10 place-items-center rounded-lg border border-border md:hidden" onClick={() => setMenuOpen(!menuOpen)}>{menuOpen ? <X className="size-5" /> : <Menu className="size-5" />}</button>
+      </div>
+      {menuOpen && <nav className="absolute inset-x-0 top-full border-b border-border bg-background px-4 py-4 shadow-lg md:hidden"><div className="mx-auto flex max-w-7xl flex-col gap-1">{navLinks.map(([label, href]) => <a key={href} href={href} onClick={() => setMenuOpen(false)} className="rounded-lg px-3 py-3 text-sm text-foreground hover:bg-muted">{label}</a>)}<div className="mt-2 grid grid-cols-2 gap-2"><Link onClick={() => setMenuOpen(false)} href="/login" className="rounded-lg border border-border px-4 py-3 text-center text-sm font-medium">Log in</Link><Link onClick={() => setMenuOpen(false)} href="/register" className="rounded-lg bg-primary px-4 py-3 text-center text-sm font-medium text-primary-foreground">Get started</Link></div></div></nav>}
+    </header>
+
+    <section className="mx-auto grid max-w-7xl items-center gap-12 px-4 pb-20 pt-16 sm:px-6 sm:pb-28 sm:pt-24 lg:grid-cols-[1.02fr_.98fr] lg:gap-16 lg:px-8 lg:pt-28">
+      <div className="max-w-2xl"><div className="mb-6 inline-flex items-center gap-2 rounded-full border border-primary/20 bg-accent/55 px-3 py-1.5 text-xs font-medium text-accent-foreground"><span className="size-1.5 rounded-full bg-primary" /> Your company knowledge, reimagined</div>
+        <h1 className="text-balance text-[clamp(2.8rem,7vw,5.4rem)] font-semibold leading-[1.04] tracking-[-.055em] text-foreground">Your company knowledge, <span className="text-primary">powered by AI.</span></h1>
+        <p className="mt-6 max-w-xl text-pretty text-base leading-7 text-muted-foreground sm:text-lg sm:leading-8">Turn your documents, business information, and internal knowledge into an intelligent assistant that gives instant, accurate answers.</p>
+        <div className="mt-8 flex flex-col gap-3 min-[380px]:flex-row"><Link href="/register" className="inline-flex items-center justify-center gap-2 rounded-xl bg-primary px-6 py-3.5 text-sm font-semibold text-primary-foreground shadow-md shadow-primary/15 transition hover:-translate-y-0.5">Get started for free <ArrowRight className="size-4" /></Link><a href="#demo" className="inline-flex items-center justify-center gap-2 rounded-xl border border-border bg-card px-6 py-3.5 text-sm font-semibold text-foreground transition hover:bg-muted">Explore the demo <ArrowDown className="size-4" /></a></div>
+        <div className="mt-7 flex items-center gap-3 text-xs text-muted-foreground"><span className="flex -space-x-2">{['A','M','J'].map((n,i)=><span key={n} className={`grid size-7 place-items-center rounded-full border-2 border-background text-[10px] font-semibold text-white ${i===0?'bg-primary':i===1?'bg-slate-500':'bg-indigo-400'}`}>{n}</span>)}</span><span>Helpful answers start with what you already know.</span></div>
+      </div>
+      <div id="demo" className="relative mx-auto w-full max-w-[540px] lg:ml-auto">
+        <div className="absolute -inset-5 -z-10 rounded-[2rem] bg-accent/60 blur-2xl" />
+        <div className="overflow-hidden rounded-2xl border border-border bg-card shadow-[0_24px_80px_-34px_rgba(32,52,94,.28)]">
+          <div className="flex items-center justify-between border-b border-border px-5 py-4"><div className="flex items-center gap-3"><span className="grid size-10 place-items-center rounded-xl bg-primary text-primary-foreground"><BrainCircuit className="size-5" /></span><div><p className="text-sm font-semibold">Acme Assistant</p><p className="mt-0.5 flex items-center gap-1.5 text-xs text-muted-foreground"><span className="size-1.5 rounded-full bg-emerald-500" /> Here to help</p></div></div><span className="rounded-full bg-muted px-2.5 py-1 text-[11px] text-muted-foreground">Acme Technologies</span></div>
+          <div className="flex min-h-[270px] flex-col gap-5 bg-muted/25 p-5 sm:p-6"><div className="flex items-start gap-3"><span className="grid size-8 shrink-0 place-items-center rounded-lg bg-primary text-primary-foreground"><Sparkles className="size-4" /></span><div className="max-w-[88%] rounded-2xl rounded-tl-sm border border-border bg-card px-4 py-3 text-sm leading-6 shadow-sm">Hi there! I’m Acme’s knowledge assistant. What can I help you find today?</div></div>{answered && <div className="ml-auto max-w-[88%] rounded-2xl rounded-tr-sm bg-primary px-4 py-3 text-sm leading-6 text-primary-foreground">{question}</div>}{answered && <div className="flex items-start gap-3"><span className="grid size-8 shrink-0 place-items-center rounded-lg bg-primary text-primary-foreground"><Sparkles className="size-4" /></span><div className="max-w-[88%] rounded-2xl rounded-tl-sm border border-border bg-card px-4 py-3 text-sm leading-6 shadow-sm">Our team is available Monday through Friday, 9 AM–6 PM Pacific. You can reach us at support@acme.example.</div></div>}</div>
+          <form onSubmit={(e)=>{e.preventDefault();if(question.trim())ask()}} className="flex items-center gap-2 p-4"><input value={question} onChange={(e)=>setQuestion(e.target.value)} aria-label="Ask the Acme assistant" className="h-11 min-w-0 flex-1 rounded-xl border border-border bg-background px-4 text-sm outline-none placeholder:text-muted-foreground focus:ring-2 focus:ring-ring/30" placeholder="Ask anything about Acme..." /><button disabled={sending} aria-label="Send question" className="grid size-11 shrink-0 place-items-center rounded-xl bg-primary text-primary-foreground transition hover:opacity-90 disabled:opacity-60"><ArrowUpRight className="size-5" /></button></form>
+          <div className="flex items-center justify-between border-t border-border px-5 py-3"><span className="text-[11px] text-muted-foreground">Answers grounded in company knowledge</span><span className="flex items-center gap-1 text-[11px] font-medium text-primary">Powered by Knowora <ChevronRight className="size-3" /></span></div>
+        </div>
+      </div>
+    </section>
+
+    <section id="features" className="border-y border-border bg-card py-20 sm:py-24"><div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8"><div className="mb-12 max-w-2xl"><p className="text-xs font-semibold uppercase tracking-[.16em] text-primary">One place for what matters</p><h2 className="mt-3 text-balance text-3xl font-semibold tracking-tight sm:text-4xl">The answers were already there.<br className="hidden sm:block"/> Now they’re easy to find.</h2><p className="mt-4 max-w-xl leading-7 text-muted-foreground">Knowora brings the tools and knowledge together, so every good question has somewhere to go.</p></div><div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">{features.map(({icon:Icon,title,copy})=><article key={title} className="rounded-2xl border border-border bg-background p-6 transition hover:border-primary/30 hover:shadow-sm"><span className="grid size-10 place-items-center rounded-xl bg-accent text-primary"><Icon className="size-5" /></span><h3 className="mt-5 font-semibold">{title}</h3><p className="mt-2 text-sm leading-6 text-muted-foreground">{copy}</p></article>)}</div></div></section>
+
+    <section id="how-it-works" className="mx-auto max-w-7xl px-4 py-20 sm:px-6 sm:py-24 lg:px-8"><div className="mb-12 flex flex-col justify-between gap-4 sm:flex-row sm:items-end"><div><p className="text-xs font-semibold uppercase tracking-[.16em] text-primary">From scattered to searchable</p><h2 className="mt-3 text-3xl font-semibold tracking-tight sm:text-4xl">Four steps. A lot less searching.</h2></div><p className="max-w-sm text-sm leading-6 text-muted-foreground">Start with what your company already knows. Knowora helps make the rest feel effortless.</p></div><div className="grid gap-8 sm:grid-cols-2 lg:grid-cols-4">{[['Create your workspace','Set up a home for your company’s knowledge.'],['Add your knowledge','Upload documents or jot down the details.'],['Make it your own','Give your assistant a name, look, and voice.'],['Share the answers','Let your team or customers ask away.']].map(([title,copy],i)=><div key={title} className="border-t border-border pt-5"><span className="font-mono text-xs text-primary">STEP 0{i+1}</span><h3 className="mt-4 font-semibold">{title}</h3><p className="mt-2 text-sm leading-6 text-muted-foreground">{copy}</p></div>)}</div></section>
+
+    <section id="about" className="border-y border-border bg-muted/35 py-20 sm:py-24"><div className="mx-auto grid max-w-7xl gap-10 px-4 sm:px-6 lg:grid-cols-2 lg:items-center lg:px-8"><div><p className="text-xs font-semibold uppercase tracking-[.16em] text-primary">Why Knowora</p><h2 className="mt-3 max-w-xl text-balance text-3xl font-semibold tracking-tight sm:text-4xl">Making business knowledge accessible.</h2></div><div><p className="text-base leading-8 text-muted-foreground">Knowora AI is built to help businesses make their knowledge more accessible. We believe important company information should be easy to find, understand, and use. Our goal is to simplify how businesses share information through intelligent AI assistants.</p><Link href="/register" className="mt-5 inline-flex items-center gap-2 text-sm font-semibold text-primary hover:underline">Make your knowledge useful <ArrowRight className="size-4" /></Link></div></div></section>
+
+    <section id="contact" className="mx-auto grid max-w-7xl gap-10 px-4 py-20 sm:px-6 sm:py-24 lg:grid-cols-[.8fr_1.2fr] lg:px-8"><div><p className="text-xs font-semibold uppercase tracking-[.16em] text-primary">Let’s talk</p><h2 className="mt-3 text-3xl font-semibold tracking-tight sm:text-4xl">A better answer starts here.</h2><p className="mt-4 max-w-sm leading-7 text-muted-foreground">Tell us a little about what you’re building. We’d love to hear from you.</p><p className="mt-7 text-sm text-muted-foreground">hello@knowora.ai</p></div><form className="grid gap-4 sm:grid-cols-2" onSubmit={submitContact}><label className="grid gap-2 text-sm font-medium">Name<input name="name" required className="h-11 rounded-lg border border-input bg-card px-3 font-normal outline-none focus:ring-2 focus:ring-ring/30" placeholder="Your name" /></label><label className="grid gap-2 text-sm font-medium">Email<input name="email" required type="email" className="h-11 rounded-lg border border-input bg-card px-3 font-normal outline-none focus:ring-2 focus:ring-ring/30" placeholder="you@company.com" /></label><label className="grid gap-2 text-sm font-medium sm:col-span-2">Subject<input name="subject" required className="h-11 rounded-lg border border-input bg-card px-3 font-normal outline-none focus:ring-2 focus:ring-ring/30" placeholder="How can we help?" /></label><label className="grid gap-2 text-sm font-medium sm:col-span-2">Message<textarea name="message" required rows={4} className="resize-y rounded-lg border border-input bg-card px-3 py-2.5 font-normal leading-6 outline-none focus:ring-2 focus:ring-ring/30" placeholder="A few details about your question..." /></label><div className="sm:col-span-2"><button disabled={sendContact.isPending} className="inline-flex w-full items-center justify-center gap-2 rounded-lg bg-primary px-5 py-3 disabled:opacity-60 text-sm font-semibold text-primary-foreground transition hover:opacity-90 sm:w-auto">{contactSent ? <><Check className="size-4"/>Message sent</> : <>Send message <ArrowRight className="size-4" /></>}</button></div></form></section>
+
+    <footer className="border-t border-border bg-card"><div className="mx-auto grid max-w-7xl gap-10 px-4 py-12 sm:px-6 md:grid-cols-[1.5fr_1fr_1fr] lg:px-8"><div><BrandLogo/><p className="mt-4 max-w-xs text-sm leading-6 text-muted-foreground">Your company knowledge. One intelligent assistant. Make every answer easier to find.</p></div><div><p className="text-sm font-semibold">Explore</p><div className="mt-4 flex flex-col gap-3 text-sm text-muted-foreground"><a href="#features" className="hover:text-foreground">Features</a><a href="#how-it-works" className="hover:text-foreground">How it works</a><a href="#about" className="hover:text-foreground">About us</a><a href="#contact" className="hover:text-foreground">Contact</a></div></div><div><p className="text-sm font-semibold">Get started</p><div className="mt-4 flex flex-col gap-3 text-sm text-muted-foreground"><Link href="/register" className="hover:text-foreground">Create an account</Link><Link href="/login" className="hover:text-foreground">Log in</Link><a href="#contact" className="hover:text-foreground">Privacy policy</a><a href="#contact" className="hover:text-foreground">Terms of service</a></div></div></div><div className="border-t border-border"><div className="mx-auto flex max-w-7xl flex-col gap-2 px-4 py-5 text-xs text-muted-foreground sm:flex-row sm:items-center sm:justify-between sm:px-6 lg:px-8"><span>© {new Date().getFullYear()} Knowora AI. All rights reserved.</span><span>Your Company Knowledge. One Intelligent Assistant.</span></div></div></footer>
+  </main>
+}
