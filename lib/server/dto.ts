@@ -1,7 +1,6 @@
 import type { KnowledgeEntryDoc } from '@/lib/db/models/knowledge-entry'
 import type { SourceDocumentDoc } from '@/lib/db/models/source-document'
 import type { ChatbotDoc } from '@/lib/db/models/chatbot'
-import { env } from '@/lib/env'
 
 export function toKnowledgeDto(entry: KnowledgeEntryDoc) {
   return {
@@ -24,7 +23,7 @@ export function toDocumentDto(doc: SourceDocumentDoc) {
   }
 }
 
-export function toChatbotDto(bot: ChatbotDoc) {
+export function toChatbotDto(bot: ChatbotDoc, origin: string) {
   return {
     name: bot.name,
     welcome: bot.welcome,
@@ -33,6 +32,6 @@ export function toChatbotDto(bot: ChatbotDoc) {
     suggestedQuestions: bot.suggestedQuestions,
     enabled: bot.enabled,
     token: bot.token ?? null,
-    url: bot.token ? `${env().NEXT_PUBLIC_APP_URL}/chat/${bot.token}` : null,
+    url: bot.token ? `${origin}/chat/${bot.token}` : null,
   }
 }

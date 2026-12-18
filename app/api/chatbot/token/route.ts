@@ -12,5 +12,5 @@ export const POST = route(async (request) => {
   bot.token = randomBytes(9).toString('base64url')
   await bot.save()
 
-  return json({ chatbot: toChatbotDto(bot.toObject()) })
+  return json({ chatbot: toChatbotDto(bot.toObject(), request.nextUrl.origin) })
 })

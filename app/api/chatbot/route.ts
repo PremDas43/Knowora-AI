@@ -7,7 +7,7 @@ import { chatbotConfigSchema } from '@/lib/validations/content'
 export const GET = route(async (request) => {
   const { user } = await requireAuth(request)
   const bot = await getOrCreateChatbot(user)
-  return json({ chatbot: toChatbotDto(bot.toObject()) })
+  return json({ chatbot: toChatbotDto(bot.toObject(), request.nextUrl.origin) })
 })
 
 export const PUT = route(async (request) => {
@@ -18,5 +18,5 @@ export const PUT = route(async (request) => {
   bot.set({ ...input, suggestedQuestions: input.suggestedQuestions.filter(Boolean) })
   await bot.save()
 
-  return json({ chatbot: toChatbotDto(bot.toObject()) })
+  return json({ chatbot: toChatbotDto(bot.toObject(), request.nextUrl.origin) })
 })
